@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b3d">
+  <title>Petualangan Lingkaran — Matematika Kelas XI</title>
+  <style>
+    :root {
+      --navy: #101b3d;
+      --navy-2: #182957;
+      --blue: #305de8;
+      --cyan: #54d6df;
+      --gold: #ffd166;
+      --green: #28a879;
+      --red: #d94f62;
+      --ink: #17213d;
+      --muted: #66718e;
+      --paper: #fff;
+      --soft: #f1f5ff;
+      --line: #dbe3f4;
+      --radius: 22px;
+      --shadow: 0 16px 40px rgba(13, 27, 67, .13);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 5%, rgba(84,214,223,.2), transparent 30%),
+        radial-gradient(ellipse at 90% 95%, rgba(255,209,102,.22), transparent 30%),
+        #edf2ff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+      outline: 4px solid #ffbd3e;
+      outline-offset: 3px;
+    }
+    .app-shell { max-width: 1440px; min-height: 100vh; margin: auto; padding: 18px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; padding: 12px 16px; color: white;
+      background: var(--navy); border-radius: 18px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 850; letter-spacing: .02em; }
+    .brand-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--cyan); color: var(--navy); font-size: 23px; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .icon-button, .small-button {
+      border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1);
+      color: white; border-radius: 12px; padding: 10px 13px; cursor: pointer; font-weight: 750;
+    }
+    .icon-button:hover, .small-button:hover { background: rgba(255,255,255,.2); }
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .28s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .card { background: var(--paper); border: 1px solid rgba(219,227,244,.9); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 30px); }
+    .hero {
+      min-height: min(74vh, 760px); display: grid; grid-template-columns: 1.05fr .95fr; align-items: center;
+      gap: clamp(24px, 5vw, 72px); overflow: hidden; color: white;
+      background: linear-gradient(130deg, #101b3d 0%, #233d86 67%, #276a94 100%);
+      border-radius: 30px; padding: clamp(24px, 6vw, 76px); position: relative; box-shadow: var(--shadow);
+    }
+    .hero::after { content: "◯"; position: absolute; right: -34px; bottom: -180px; font-size: 440px; line-height: 1; color: rgba(84,214,223,.08); pointer-events: none; }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .15em; font-weight: 850; font-size: .82rem; }
+    h1 { font-size: clamp(2.4rem, 5vw, 4.7rem); line-height: 1.02; margin: 14px 0 18px; }
+    .hero p { color: #d8e5ff; max-width: 620px; font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.65; }
+    .login-card { background: white; color: var(--ink); padding: clamp(22px, 3vw, 34px); border-radius: 24px; position: relative; z-index: 1; }
+    .login-card h2 { margin: 0 0 8px; }
+    .field { display: grid; gap: 7px; margin: 17px 0; }
+    .field label { font-weight: 800; }
+    .field input { padding: 14px 15px; border: 2px solid var(--line); border-radius: 12px; color: var(--ink); background: #fbfcff; }
+    .primary, .secondary, .danger, .ghost {
+      border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 850; cursor: pointer;
+      transition: transform .14s ease, filter .14s ease; min-height: 48px;
+    }
+    .primary { color: var(--navy); background: var(--gold); box-shadow: 0 5px 0 #e7aa32; }
+    .primary:hover, .secondary:hover, .danger:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    .primary:active, .secondary:active { transform: translateY(2px); box-shadow: none; }
+    .secondary { color: white; background: var(--blue); }
+    .danger { color: white; background: var(--red); }
+    .ghost { color: var(--blue); background: #edf2ff; }
+    .wide { width: 100%; }
+    .muted { color: var(--muted); }
+    .welcome-row { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 12px 2px 20px; }
+    .welcome-row h1 { color: var(--navy); font-size: clamp(1.9rem, 4vw, 3rem); margin: 0 0 6px; }
+    .welcome-row p { margin: 0; color: var(--muted); }
+    .nav-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin: 18px 0; }
+    .tab-button { min-height: 68px; border: 2px solid transparent; border-radius: 16px; background: white; color: var(--navy); cursor: pointer; font-weight: 800; box-shadow: 0 5px 16px rgba(13,27,67,.08); }
+    .tab-button:hover { border-color: var(--cyan); }
+    .tab-button.active { background: var(--navy); color: white; border-color: var(--cyan); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: appear .2s ease-out; }
+    .section-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 18px; }
+    .section-heading h2 { margin: 0 0 6px; color: var(--navy); font-size: clamp(1.45rem, 3vw, 2rem); }
+    .section-heading p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .concept {
+      border: 1px solid var(--line); border-radius: 18px; padding: 18px; background: linear-gradient(145deg, #fff, #f8faff);
+    }
+    .concept h3 { margin: 8px 0 6px; color: var(--navy); }
+    .concept p { margin: 0; line-height: 1.55; color: #4b5877; }
+    .concept-icon { display: inline-grid; place-items: center; width: 43px; height: 43px; border-radius: 14px; background: #e8faff; font-size: 22px; }
+    .formula { display: inline-block; margin: 9px 0; padding: 9px 12px; border-radius: 11px; background: #edf2ff; color: #203d96; font-weight: 850; font-size: 1.1rem; }
+    .note { border-left: 5px solid var(--cyan); padding: 13px 16px; background: #effcff; border-radius: 0 14px 14px 0; line-height: 1.55; }
+    .profile-list { display: grid; grid-template-columns: 170px 1fr; gap: 10px; }
+    .profile-list strong { color: var(--navy); }
+    .game-panel { display: none; }
+    .game-panel.active { display: block; animation: appear .2s ease-out; }
+    .hud { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+    .hud-box { background: var(--navy); color: white; padding: 13px 15px; border-radius: 15px; min-height: 68px; }
+    .hud-box small { display: block; color: #b8c8f2; font-weight: 700; margin-bottom: 4px; }
+    .hud-box strong { font-size: 1.13rem; }
+    .progress-track { height: 10px; background: #dce5f8; border-radius: 20px; overflow: hidden; margin: 9px 0 17px; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--blue)); transition: width .3s ease; }
+    .stage-layout { display: grid; grid-template-columns: minmax(290px, .95fr) minmax(300px, 1.05fr); gap: 20px; align-items: center; }
+    .diagram-wrap { border-radius: 20px; background: #f5f8ff; padding: 12px; border: 1px solid var(--line); }
+    svg { display: block; width: 100%; height: auto; max-height: 430px; }
+    .circle-stroke { fill: #fff; stroke: #304d9f; stroke-width: 4; }
+    .svg-line { stroke: #dc5364; stroke-width: 4; stroke-linecap: round; }
+    .svg-dash { stroke: #2b67d1; stroke-width: 4; stroke-dasharray: 8 6; }
+    .svg-tangent { stroke: #269e7c; stroke-width: 5; }
+    .svg-label { fill: #17213d; font-size: 15px; font-weight: 800; }
+    .target-zone { fill: rgba(255,209,102,.1); stroke: #f2a900; stroke-width: 3; stroke-dasharray: 5 4; cursor: pointer; }
+    .target-zone:hover, .target-zone.filled { fill: rgba(40,168,121,.25); stroke: var(--green); }
+    .target-zone.wrong { fill: rgba(217,79,98,.24); stroke: var(--red); }
+    .challenge-box { background: #f7f9ff; border: 1px solid var(--line); border-radius: 18px; padding: clamp(16px, 2.5vw, 24px); }
+    .challenge-box h3 { margin: 0 0 8px; color: var(--navy); }
+    .challenge-box p { line-height: 1.55; }
+    .token-list { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0; }
+    .token {
+      touch-action: none; user-select: none; cursor: grab; background: white; color: var(--navy);
+      border: 2px solid #cad6f0; border-radius: 13px; padding: 12px 14px; min-height: 48px;
+      font-weight: 850; box-shadow: 0 4px 10px rgba(13,27,67,.08);
+    }
+    .token:hover, .token.selected { border-color: var(--blue); background: #edf2ff; }
+    .token:active { cursor: grabbing; }
+    .token.used { opacity: .4; pointer-events: none; text-decoration: line-through; }
+    .drop-target { min-height: 56px; padding: 14px; border: 2px dashed #9cacd3; border-radius: 13px; background: white; font-weight: 800; text-align: center; }
+    .drop-target.over { border-color: var(--blue); background: #edf2ff; }
+    .feedback { min-height: 29px; font-weight: 800; line-height: 1.4; margin: 10px 0 0; }
+    .feedback.good { color: #147d59; }
+    .feedback.bad { color: #b43548; }
+    .slider { width: 100%; accent-color: var(--blue); min-height: 40px; }
+    .angle-readout { display: flex; justify-content: space-around; text-align: center; gap: 8px; margin: 12px 0; }
+    .angle-readout div { flex: 1; padding: 12px 8px; border-radius: 13px; background: white; border: 1px solid var(--line); }
+    .angle-readout strong { display: block; color: var(--blue); font-size: 1.5rem; }
+    .maze-board { display: grid; grid-template-columns: repeat(7, minmax(30px, 54px)); gap: 5px; justify-content: center; margin: 18px auto; }
+    .maze-cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 9px; background: #e8eeff; font-size: clamp(16px, 3vw, 27px); }
+    .maze-cell.wall { background: var(--navy); }
+    .maze-cell.goal { background: #fff1bd; }
+    .maze-cell.player { background: var(--cyan); box-shadow: inset 0 0 0 3px white; }
+    .maze-controls { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 52px); gap: 6px; justify-content: center; }
+    .maze-controls button { border: 0; border-radius: 12px; background: var(--navy); color: white; font-size: 1.4rem; font-weight: 900; cursor: pointer; }
+    .maze-controls .up { grid-column: 2; grid-row: 1; }
+    .maze-controls .left { grid-column: 1; grid-row: 2; }
+    .maze-controls .down { grid-column: 2; grid-row: 2; }
+    .maze-controls .right { grid-column: 3; grid-row: 2; }
+    .result-hero { text-align: center; color: white; background: linear-gradient(135deg, var(--navy), #3155bd); padding: 34px 20px; border-radius: 22px; }
+    .result-hero h2 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 7px 0; }
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+    .stat-card { text-align: center; background: #f4f7ff; padding: 18px; border-radius: 16px; }
+    .stat-card strong { display: block; font-size: 1.7rem; color: var(--blue); }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { color: var(--navy); background: #f3f6ff; }
+    .footer { text-align: center; color: var(--muted); font-size: .9rem; padding: 20px 8px 6px; }
+    .toast { position: fixed; z-index: 20; left: 50%; bottom: 20px; transform: translate(-50%, 130px); background: var(--navy); color: white; padding: 14px 20px; border-radius: 14px; box-shadow: var(--shadow); transition: transform .25s ease; max-width: min(90vw, 500px); text-align: center; font-weight: 800; }
+    .toast.show { transform: translate(-50%, 0); }
+    .confetti { position: fixed; z-index: 30; pointer-events: none; font-size: 25px; animation: pop 1s ease-out forwards; }
+    @keyframes pop { from { opacity: 1; transform: translateY(0) rotate(0) scale(.7); } to { opacity: 0; transform: translateY(-130px) rotate(240deg) scale(1.5); } }
+    .print-only { display: none; }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+      .tab-button:last-child { grid-column: span 2; }
+      .stage-layout { grid-template-columns: 1fr; }
+      .hud { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .app-shell { padding: 9px; }
+      .topbar { padding: 10px; }
+      .brand { font-size: .9rem; }
+      .brand-icon { width: 36px; height: 36px; }
+      .icon-button { padding: 9px; }
+      .nav-tabs { gap: 6px; }
+      .tab-button { min-height: 61px; font-size: .83rem; padding: 6px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .welcome-row { align-items: start; flex-direction: column; }
+      .profile-list { grid-template-columns: 1fr; gap: 3px; }
+      .result-stats { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: white; }
+      .app-shell { max-width: none; padding: 0; }
+      .topbar, .nav-tabs, .top-actions, .actions-row, .no-print, .footer { display: none !important; }
+      .screen, .tab-content { display: block !important; }
+      .card { box-shadow: none; border: 0; padding: 0; }
+      .print-only { display: block; }
+      input { border: 0 !important; }
+      .hero { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">◉</span><span>PETUALANGAN LINGKARAN</span></div>
+      <div class="top-actions">
+        <button class="icon-button" id="audioToggle" type="button" aria-pressed="false" title="Aktifkan atau matikan suara">🔊 Suara: Aktif</button>
+        <button class="icon-button" id="fullscreenBtn" type="button" title="Mode layar penuh">⛶ Layar penuh</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="loginScreen" class="screen active" aria-labelledby="loginTitle">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">Matematika • Kelas XI / Fase F</div>
+            <h1 id="loginTitle">Jelajahi dunia lingkaran!</h1>
+            <p>Kenali sudut, busur, juring, dan garis singgung lewat misi visual. Geser, cocokkan, bereksperimen, lalu tuntaskan labirin geometri.</p>
+            <div class="note" style="color:#17213d;margin-top:22px"><strong>Siap belajar sambil bergerak?</strong><br>Game ini bisa dimainkan dengan sentuhan, mouse, tombol panah, atau WASD.</div>
+          </div>
+          <form id="loginForm" class="login-card">
+            <h2>Siapa petualangnya?</h2>
+            <p class="muted">Masukkan identitas untuk memulai misi.</p>
+            <div class="field">
+              <label for="studentName">Nama Lengkap Siswa</label>
+              <input id="studentName" name="studentName" autocomplete="name" required maxlength="60" placeholder="Contoh: Nisa Aulia">
+            </div>
+            <div class="field">
+              <label for="studentClass">Kelas / No. Absen</label>
+              <input id="studentClass" name="studentClass" required maxlength="30" placeholder="Contoh: XI F-2 / 08">
+            </div>
+            <button class="primary wide" type="submit">🚀 MULAI PETUALANGAN LINGKARAN</button>
+            <p class="muted" style="font-size:.85rem;margin-bottom:0">Progres dan papan peringkat tersimpan secara lokal di perangkat ini.</p>
+          </form>
+        </div>
+      </section>
+
+      <section id="dashboardScreen" class="screen" aria-label="Dashboard permainan">
+        <div class="welcome-row">
+          <div><h1 id="welcomeText">Selamat datang!</h1><p>Pilih bagian untuk belajar, berlatih, dan menyelesaikan misi.</p></div>
+          <button class="secondary" type="button" onclick="showTab('game')">▶ Lanjut ke Arena</button>
+        </div>
+        <nav class="nav-tabs" aria-label="Navigasi utama">
+          <button class="tab-button active" data-tab="theory">1. Materi Teori</button>
+          <button class="tab-button" data-tab="steps">2. Prosedur &amp; Rumus</button>
+          <button class="tab-button" data-tab="game">3. Arena Simulasi</button>
+          <button class="tab-button" data-tab="worksheet">4. LKM Digital</button>
+          <button class="tab-button" data-tab="profile">5. Profil Pengembang</button>
+        </nav>
+
+        <section id="tab-theory" class="tab-content active card">
+          <div class="section-heading">
+            <div><h2>Teori Lingkaran: Kenali Unsurnya</h2><p>Setiap unsur punya peran. Amati hubungan dan sifatnya sebelum memulai tantangan.</p></div>
+          </div>
+          <div class="grid-3">
+            <article class="concept"><span class="concept-icon">⊙</span><h3>Sudut pusat</h3><p>Sudut yang titik sudutnya berada di pusat lingkaran. Kedua sisinya merupakan jari-jari.</p></article>
+            <article class="concept"><span class="concept-icon">∠</span><h3>Sudut keliling</h3><p>Sudut yang titik sudutnya berada pada keliling lingkaran. Sudut ini menghadap busur tertentu.</p><span class="formula">∠ keliling = ½ ∠ pusat</span></article>
+            <article class="concept"><span class="concept-icon">⌒</span><h3>Busur &amp; tali busur</h3><p>Busur adalah bagian keliling lingkaran. Tali busur ialah ruas garis yang menghubungkan dua titik pada lingkaran.</p></article>
+            <article class="concept"><span class="concept-icon">◔</span><h3>Juring</h3><p>Daerah yang dibatasi oleh dua jari-jari dan sebuah busur. Besarnya sebanding dengan sudut pusatnya.</p><span class="formula">L = θ/360° × πr²</span></article>
+            <article class="concept"><span class="concept-icon">↗</span><h3>Panjang busur</h3><p>Panjang bagian keliling yang bersesuaian dengan sudut pusat tertentu.</p><span class="formula">s = θ/360° × 2πr</span></article>
+            <article class="concept"><span class="concept-icon">┤</span><h3>Garis singgung</h3><p>Menyentuh lingkaran tepat di satu titik. Jari-jari yang ditarik ke titik singgung tegak lurus garis singgung.</p><span class="formula">r ⟂ garis singgung</span></article>
+            <article class="concept"><span class="concept-icon">◇</span><h3>Sudut dalam</h3><p>Sudut yang titik sudutnya berada di dalam lingkaran. Besarnya setengah jumlah busur yang dihadapinya.</p><span class="formula">½ (busur₁ + busur₂)</span></article>
+            <article class="concept"><span class="concept-icon">↖</span><h3>Sudut luar</h3><p>Sudut dengan titik sudut di luar lingkaran. Besarnya setengah selisih busur besar dan busur kecil yang dihadapinya.</p><span class="formula">½ (busur besar − busur kecil)</span></article>
+            <article class="concept"><span class="concept-icon">r</span><h3>Jari-jari</h3><p>Ruas garis dari pusat lingkaran ke satu titik pada keliling. Semua jari-jari pada lingkaran yang sama sama panjang.</p></article>
+          </div>
+        </section>
+
+        <section id="tab-steps" class="tab-content card">
+          <div class="section-heading"><div><h2>Prosedur &amp; Rumus</h2><p>Gunakan langkah berikut agar perhitunganmu runtut dan mudah diperiksa.</p></div></div>
+          <div class="grid-2">
+            <article class="concept"><span class="concept-icon">1</span><h3>Menghitung panjang busur</h3><p>1. Catat jari-jari r dan sudut pusat θ.<br>2. Tentukan bagian lingkaran: θ/360°.<br>3. Kalikan bagian itu dengan keliling 2πr.</p><span class="formula">s = θ/360° × 2πr</span></article>
+            <article class="concept"><span class="concept-icon">2</span><h3>Menghitung luas juring</h3><p>1. Hitung bagian sudut θ/360°.<br>2. Kalikan bagian itu dengan luas lingkaran πr².<br>3. Tulis satuan luas, misalnya cm².</p><span class="formula">L = θ/360° × πr²</span></article>
+            <article class="concept"><span class="concept-icon">3</span><h3>Menghubungkan sudut pusat &amp; keliling</h3><p>Untuk busur yang sama, sudut keliling selalu setengah sudut pusat. Sebaliknya, sudut pusat dua kali sudut keliling.</p><span class="formula">θ pusat = 2 × θ keliling</span></article>
+            <article class="concept"><span class="concept-icon">4</span><h3>Strategi soal kontekstual</h3><p>Gambar situasi, tandai pusat dan jari-jari, tentukan busur yang dituju, pilih rumus yang cocok, lalu periksa satuan dan kewajaran hasil.</p><span class="formula">Pahami → Modelkan → Hitung → Tafsirkan</span></article>
+          </div>
+          <div class="note" style="margin-top:16px"><strong>Contoh cepat:</strong> r = 6 cm dan θ = 120°. Panjang busur = 120/360 × 2π × 6 = <strong>4π cm</strong>. Luas juring = 120/360 × π × 6² = <strong>12π cm²</strong>.</div>
+        </section>
+
+        <section id="tab-game" class="tab-content card">
+          <div class="section-heading">
+            <div><h2>Arena Simulasi &amp; Game</h2><p>Selesaikan empat misi. Seret kartu ke sasaran atau pilih kartu lalu sentuh sasaran. Navigasi labirin memakai D-pad, tombol panah, atau WASD.</p></div>
+          </div>
+          <div id="gameIntro" class="concept">
+            <h3>🎯 Misi siap dimulai</h3>
+            <p>1. Cocokkan enam unsur pada diagram lingkaran.<br>2. Amati perubahan sudut dengan slider, lalu cocokkan sudut kelilingnya.<br>3. Cocokkan panjang busur dan luas juring dengan hasil yang tepat.<br>4. Arahkan penjelajah menuju pintu keluar labirin.</p>
+            <button id="startGameBtn" class="primary" type="button" style="margin-top:14px">Mulai Misi 1</button>
+            <div id="gameSavedNote" class="muted" style="margin-top:10px"></div>
+          </div>
+
+          <div id="gamePlay" style="display:none">
+            <div class="hud" aria-label="Status permainan">
+              <div class="hud-box"><small>PETUALANG</small><strong id="hudName">—</strong></div>
+              <div class="hud-box"><small>SKOR LIVE</small><strong id="hudScore">0</strong></div>
+              <div class="hud-box"><small>MISI</small><strong id="hudLevel">1 / 4</strong></div>
+              <div class="hud-box"><small>BINTANG</small><strong id="hudStars">☆☆☆</strong></div>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Progres misi" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="progressFill" class="progress-fill"></div></div>
+
+            <div id="stage1" class="game-panel">
+              <div class="section-heading"><div><h2>Misi 1 — Pasangkan Unsur Lingkaran</h2><p>Seret nama unsur ke bagian diagram yang tepat. Pada layar sentuh: ketuk kartu, lalu ketuk sasaran.</p></div></div>
+              <div class="stage-layout">
+                <div class="diagram-wrap">
+                  <svg viewBox="0 0 440 390" role="img" aria-label="Diagram lingkaran dengan enam sasaran unsur">
+                    <path d="M220 190 L220 65 A125 125 0 0 1 328 127 Z" fill="#ffe5a7" opacity=".8"/>
+                    <circle class="circle-stroke" cx="220" cy="190" r="125"/>
+                    <line class="svg-line" x1="220" y1="190" x2="220" y2="65"/>
+                    <line class="svg-dash" x1="112" y1="127" x2="328" y2="127"/>
+                    <line class="svg-tangent" x1="345" y1="45" x2="345" y2="335"/>
+                    <circle cx="220" cy="190" r="6" fill="#17213d"/>
+                    <circle cx="220" cy="65" r="5" fill="#dc5364"/>
+                    <text class="svg-label" x="228" y="195">O</text>
+                    <text class="svg-label" x="204" y="55">A</text>
+                    <text class="svg-label" x="331" y="124">B</text>
+                    <text class="svg-label" x="99" y="124">D</text>
+                    <text class="svg-label" x="326" y="181">T</text>
+                    <circle class="target-zone" data-target="pusat" cx="220" cy="190" r="18" aria-label="Sasaran pusat" tabindex="0"/>
+                    <circle class="target-zone" data-target="jari" cx="220" cy="132" r="15" aria-label="Sasaran jari-jari" tabindex="0"/>
+                    <circle class="target-zone" data-target="tali" cx="220" cy="127" r="15" aria-label="Sasaran tali busur" tabindex="0"/>
+                    <circle class="target-zone" data-target="busur" cx="297" cy="83" r="17" aria-label="Sasaran busur" tabindex="0"/>
+                    <circle class="target-zone" data-target="juring" cx="263" cy="145" r="17" aria-label="Sasaran juring" tabindex="0"/>
+                    <circle class="target-zone" data-target="singgung" cx="345" cy="190" r="15" aria-label="Sasaran garis singgung" tabindex="0"/>
+                  </svg>
+                </div>
+                <div class="challenge-box">
+                  <h3>Taruh kartu pada gambar</h3>
+                  <p class="muted">Semua kartu perlu dipasangkan dengan benar untuk membuka misi berikutnya.</p>*
